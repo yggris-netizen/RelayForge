@@ -47,3 +47,12 @@ outing.mode.
 - Updated core/dashboard.py (settings popover with presets, font size A-/A/A+, reset, and vertical scroll in #list-fts, #textarea-task, #box-stream, #list-events) and committed 6d6fbef.
 - Committed shared/skills/diff-only-edit/SKILL.md in 6a01b1b; kept .env and *.db untouched.
 - Verified 127.0.0.1:8765/?lang=ru returns HTTP 200 and checked local endpoints (Ollama 200 OK; LM Studio, LiteLLM, and n8n DOWN).
+
+## 2026-12-10 13:33 UTC
+* Updated core/model_router.py with openai provider and local Ollama fallback defaults (HEAD 4bc38bd); kept .env and *.db untouched.
+* Verified Ollama on 127.0.0.1:11434 (ONLINE, 4 models: qwen2.5-coder:7b, deepseek-r1:7b, nomic-embed-text:latest, akdengi/saiga-llama3-8b:latest) and dashboard on 127.0.0.1:8765/?lang=ru (HTTP 200).
+* Updated docs/STATE.md and docs/HISTORY.md.
+
+## 2026-12-10 13:36 UTC
+* Normalized and JSON-validated JS template strings in infra/n8n/relayforge-orchestrator.json (Normalize Task Payload and Build Memory Sync Primary/Fallback); kept .env and *.db untouched.
+* Updated docs/STATE.md and docs/HISTORY.md at HEAD 4bc38bd.
