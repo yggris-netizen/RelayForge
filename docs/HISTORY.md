@@ -39,3 +39,11 @@ outing.mode.
 
 ## 2026-12-10 05:53 UTC
 - Checked orchestrator core, telemetry, LiteLLM config, endpoints, and docs/STATE.md.
+## 2026-12-10 10:11 UTC
+- Updated core/dashboard.py (settings popover with presets, font size A-/A/A+, reset, and vertical scroll in #list-fts, #textarea-task, #box-stream, #list-events) and committed 6d6fbef.
+- Committed shared/skills/diff-only-edit/SKILL.md in 6a01b1b; kept .env and *.db untouched.
+- Checked local endpoints: Ollama 200 OK; LM Studio, LiteLLM, and n8n DOWN.
+## 2026-12-10 10:12 UTC
+- Updated core/dashboard.py (settings popover with presets, font size A-/A/A+, reset, and vertical scroll in #list-fts, #textarea-task, #box-stream, #list-events) and committed 6d6fbef.
+- Committed shared/skills/diff-only-edit/SKILL.md in 6a01b1b; kept .env and *.db untouched.
+- Verified 127.0.0.1:8765/?lang=ru returns HTTP 200 and checked local endpoints (Ollama 200 OK; LM Studio, LiteLLM, and n8n DOWN).
