@@ -30,3 +30,9 @@ outing.mode.
 - Проверен единый контракт маршрутизации/ключей и запуск Architect -> Coder.
 - Проверены откат к чекпоинту при BLOCKED_MAX_CYCLES и лимиты памяти (memory_guard.py).
 - Пройдена компиляция модулей контекста, патчей и dashboard.py (без коммита).
+## 2026-12-10 00:06 UTC
+- Проверены infra/litellm/config.yaml и infra/n8n/relayforge-orchestrator.json.
+- Снят отчёт telemetry_report.py по demo-app (121 calls, 40 errors, 27 fallbacks, 15 patch_apply_failed).
+## 2026-12-10 00:12 UTC
+- Обновлён core/diff_applier.py и проверена его компиляция.
+- Проверена генеральная уборка: лишних файлов вне .venv/.venv-1 не найдено.

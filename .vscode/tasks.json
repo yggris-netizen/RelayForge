@@ -1,0 +1,32 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "RelayForge: Start Dashboard",
+      "type": "shell",
+      "command": "C:\\Projects\\RelayForge\\.venv\\Scripts\\python.exe C:\\Projects\\RelayForge\\core\\dashboard.py --host 127.0.0.1 --port 8765",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "RelayForge: Sync & Guard Memory",
+      "type": "shell",
+      "command": "C:\\Projects\\RelayForge\\.venv\\Scripts\\python.exe C:\\Projects\\RelayForge\\core\\task_loop.py \"${input:projectDir}\" --sync-only && C:\\Projects\\RelayForge\\.venv\\Scripts\\python.exe C:\\Projects\\RelayForge\\core\\memory_guard.py \"${input:projectDir}\"",
+      "problemMatcher": []
+    },
+    {
+      "label": "RelayForge: Save Session & Stop Dashboard",
+      "type": "shell",
+      "command": "C:\\Projects\\RelayForge\\.venv\\Scripts\\python.exe C:\\Projects\\RelayForge\\core\\session_exit.py \"${input:projectDir}\" --summary \"VS Code session saved\" --stop-dashboard --port 8765",
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "projectDir",
+      "type": "promptString",
+      "description": "Path to project folder (e.g. C:\\Projects\\RelayForge\\projects\\demo-app)",
+      "default": "C:\\Projects\\RelayForge\\projects\\demo-app"
+    }
+  ]
+}

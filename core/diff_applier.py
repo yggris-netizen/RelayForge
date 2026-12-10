@@ -29,6 +29,11 @@ def _extract_file_hint(line: str) -> str | None:
     s = line.strip()
     if not s or s.startswith(("<<<<<<<", "=======", ">>>>>>>")):
         return None
+    if s.startswith("diff --git "):
+        parts = s.split()
+        if len(parts) >= 4:
+            b_path = parts[3]
+            return b_path[2:] if b_path.startswith("b/") else b_path
     file_hint_re = re.compile(
         r"^(?:```[a-zA-Z0-9_-]*:([^\s`]+)|(?:File|Path|Target):\s*`?([^\s`]+)`?)\s*$",
         re.IGNORECASE,
@@ -38,8 +43,8 @@ def _extract_file_hint(line: str) -> str | None:
         return (m.group(1) or m.group(2)).strip()
 
     cleaned = re.sub(r"^[#>*\-\s]+", "", s).strip("`*")
-    if re.match(r"^[A-Za-z0-9_./\\-]+\.(?:py|md|json|yaml|yml|toml|txt|ps1|sh)$", cleaned):
-        return cleaned.replace("\\", "/")
+    if re.match(r"^[A-Za-z0-9_./\\ -]+\.(?:py|md|json|yaml|yml|toml|txt|ps1|sh)$", cleaned):
+        return cleaned.strip().replace("\\", "/")
     return None
 
 
@@ -49,7 +54,8 @@ def parse_search_replace_blocks(text: str) -> list[tuple[str, str, str]]:
     before each <<<<<<< SEARCH ... ======= ... >>>>>>> REPLACE block.
     Returns list of (rel_file_path, search_text, replace_text).
     """
-    lines = text.splitlines()
+    cleaned_text = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL | re.IGNORECASE)
+    lines = cleaned_text.splitlines()
     blocks: list[tuple[str, str, str]] = []
     current_file: str | None = None
     i = 0
@@ -62,7 +68,7 @@ def parse_search_replace_blocks(text: str) -> list[tuple[str, str, str]]:
 
         if line == "<<<<<<< SEARCH":
             if not current_file:
-                for back in range(max(0, i - 8), i):
+                for back in range(max(0, i - 20), i):
                     back_hint = _extract_file_hint(lines[back])
                     if back_hint:
                         current_file = back_hint

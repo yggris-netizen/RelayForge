@@ -1,14 +1,12 @@
 ### RelayForge: состояние
-Обновлено: 2026-12-09 23:57 UTC | Файл: docs/STATE.md
+Обновлено: 2026-12-10 00:12 UTC | Файл: docs/STATE.md
 
 #### Текущий фокус
 - Ядро оркестратора (core/, shared/, infra/) по docs/ORCHESTRATOR_PLAN.md отдельно от задач в projects/*.
 
 #### Выполнено и проверено
-- Единый контракт provider/model/base_url/api_key, --mode/--provider/--model, --start-role Architect -> Coder и шаблоны shared/templates/.
-- Откат к чекпоинту при BLOCKED_MAX_CYCLES, лимиты памяти (memory_guard.py) и compileall модулей core/.
-- Проверка контекста, патчей и дашборда (context_compiler.py, repo_map.py, diff_applier.py, dashboard.py, mcp_workspace_server.py).
+- Обновлён core/diff_applier.py (поддержка diff --git, очистка <think>, окно поиска заголовка 20 строк, создание нового файла в unified diff при только добавляемых строках).
+- Проведена проверка кандидатов на карантин: лишних файлов в корне и ядре не обнаружено (найдены только файлы внутри .venv/.venv-1).
 
-#### Отложено / следующий шаг
-- Задачи внутри projects/* (demo-app, demo-app-exp, news-agent) отложены до стабилизации ядра.
-- Синхронизировать блокнот project-RelayForge и при необходимости подтвердить git commit.
+#### Следующий шаг
+- Синхронизировать docs/STATE.md и docs/HISTORY.md с блокнотом project-RelayForge и продолжить пункты docs/ORCHESTRATOR_PLAN.md.
