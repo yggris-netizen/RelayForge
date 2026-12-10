@@ -1,12 +1,13 @@
-### RelayForge: состояние
-Обновлено: 2026-12-10 00:12 UTC | Файл: docs/STATE.md
+# RelayForge: state
+Updated: 2026-12-10 05:53 UTC | File: docs/STATE.md
 
-#### Текущий фокус
-- Ядро оркестратора (core/, shared/, infra/) по docs/ORCHESTRATOR_PLAN.md отдельно от задач в projects/*.
+## Focus
+- Orchestrator core (core/, shared/, infra/) per docs/ORCHESTRATOR_PLAN.md isolated from projects/*.
 
-#### Выполнено и проверено
-- Обновлён core/diff_applier.py (поддержка diff --git, очистка <think>, окно поиска заголовка 20 строк, создание нового файла в unified diff при только добавляемых строках).
-- Проведена проверка кандидатов на карантин: лишних файлов в корне и ядре не обнаружено (найдены только файлы внутри .venv/.venv-1).
+## Done
+- Verified router, task loop, checkpoint rollback, context compiler, diff applier, compileall core/ (True).
+- Ran telemetry_report.py on projects/demo-app, checked infra/litellm/config.yaml and local endpoints.
+- Updated docs/STATE.md and docs/HISTORY.md; n8n workflow JSON validated.
 
-#### Следующий шаг
-- Синхронизировать docs/STATE.md и docs/HISTORY.md с блокнотом project-RelayForge и продолжить пункты docs/ORCHESTRATOR_PLAN.md.
+## Next
+- Sync docs/STATE.md and docs/HISTORY.md with project-RelayForge notebook; commit only after approval.

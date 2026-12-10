@@ -12,7 +12,10 @@
       "name": "Webhook: Task Step",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
-      "position": [220, 300]
+      "position": [
+        220,
+        300
+      ]
     },
     {
       "parameters": {
@@ -22,7 +25,10 @@
       "name": "Normalize Task Payload",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [440, 300]
+      "position": [
+        440,
+        300
+      ]
     },
     {
       "parameters": {
@@ -53,7 +59,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "onError": "continueErrorOutput",
-      "position": [680, 200]
+      "position": [
+        680,
+        200
+      ]
     },
     {
       "parameters": {
@@ -84,7 +93,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "onError": "continueErrorOutput",
-      "position": [920, 420]
+      "position": [
+        920,
+        420
+      ]
     },
     {
       "parameters": {
@@ -94,7 +106,10 @@
       "name": "Build Memory Sync (Primary)",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [940, 160]
+      "position": [
+        940,
+        160
+      ]
     },
     {
       "parameters": {
@@ -104,7 +119,10 @@
       "name": "Build Memory Sync (Fallback)",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1160, 420]
+      "position": [
+        1160,
+        420
+      ]
     },
     {
       "parameters": {
@@ -114,7 +132,10 @@
       "name": "Merge Step Output",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1400, 280]
+      "position": [
+        1400,
+        280
+      ]
     },
     {
       "parameters": {
@@ -127,7 +148,10 @@
       "name": "Write memory/HANDOFF.md",
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
-      "position": [1640, 280]
+      "position": [
+        1640,
+        280
+      ]
     },
     {
       "parameters": {
@@ -138,7 +162,10 @@
       "name": "Respond to Caller",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
-      "position": [1880, 280]
+      "position": [
+        1880,
+        280
+      ]
     }
   ],
   "connections": {
