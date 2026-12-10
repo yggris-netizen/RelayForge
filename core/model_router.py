@@ -43,7 +43,13 @@ DEFAULT_PROVIDERS: dict[str, dict[str, Any]] = {
         "web_search": True,
         "daily_free_limit_rpd": 50,
     },
-    "deepseek": {
+        "openai": {
+        "base_url": "https://api.openai.com/v1",
+        "api_key_env": "OPENAI_API_KEY",
+        "web_search": True,
+        "daily_free_limit_rpd": 0,
+    },
+"deepseek": {
         "base_url": "https://api.deepseek.com/v1",
         "api_key_env": "DEEPSEEK_API_KEY",
         "web_search": True,
