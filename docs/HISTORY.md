@@ -56,3 +56,7 @@ outing.mode.
 ## 2026-12-10 13:36 UTC
 * Normalized and JSON-validated JS template strings in infra/n8n/relayforge-orchestrator.json (Normalize Task Payload and Build Memory Sync Primary/Fallback); kept .env and *.db untouched.
 * Updated docs/STATE.md and docs/HISTORY.md at HEAD 4bc38bd.
+
+## 2026-12-10 13:43 UTC
+* Ran compileall on core/ (exit 0) and core/telemetry_report.py for projects/demo-app (135 calls, 27 fallbacks, 6 patch_applied, 20 patch_apply_failed, 4 checkpoint_rollback) at HEAD 149ca34.
+* Updated docs/STATE.md and docs/HISTORY.md; kept .env, keys, and *.db untouched.
