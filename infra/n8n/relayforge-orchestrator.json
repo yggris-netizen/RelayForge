@@ -1,0 +1,251 @@
+{
+  "name": "RelayForge Phase 1 Orchestrator (Fallback + Memory Sync)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "relayforge-step",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook: Task Step",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json.body ?? $input.first().json ?? {};\nconst projectDir = input.project_dir || 'C:/Projects/RelayForge/projects/demo-app';\nconst role = input.role || 'Coder';\nconst task = input.task || 'Implement next item from memory/STATE.md';\nconst taskId = input.task_id || `TASK-${Date.now()}`;\nconst primaryModel = input.primary_model || (role === 'Coder' ? 'tier0-coder' : 'tier1-architect');\nconst fallbackModel = input.fallback_model || 'tier0-local-14b';\nconst litellmUrl = input.litellm_url || 'http://host.docker.internal:4000/v1/chat/completions';\n\nreturn [{\n  json: {\n    project_dir: projectDir,\n    role,\n    task,\n    task_id: taskId,\n    primary_model: primaryModel,\n    fallback_model: fallbackModel,\n    litellm_url: litellmUrl,\n    timestamp: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "normalize-input",
+      "name": "Normalize Task Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.litellm_url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer sk-local-relayforge"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $json.primary_model, temperature: 0.2, max_tokens: 1500, messages: [{ role: 'system', content: 'You are RelayForge ' + $json.role + '. Follow project rules strictly and keep output concise.' }, { role: 'user', content: 'Task (' + $json.task_id + '): ' + $json.task }] }) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "call-primary-model",
+      "name": "Primary Model (LiteLLM)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueErrorOutput",
+      "position": [680, 200]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Normalize Task Payload').first().json.litellm_url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer sk-local-relayforge"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $('Normalize Task Payload').first().json.fallback_model, temperature: 0.2, max_tokens: 1500, messages: [{ role: 'system', content: 'You are RelayForge ' + $('Normalize Task Payload').first().json.role + ' running in FALLBACK mode. Follow project rules strictly.' }, { role: 'user', content: 'Task (' + $('Normalize Task Payload').first().json.task_id + '): ' + $('Normalize Task Payload').first().json.task }] }) }}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "call-fallback-model",
+      "name": "Fallback Model (On Error)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueErrorOutput",
+      "position": [920, 420]
+    },
+    {
+      "parameters": {
+        "jsCode": "const base = $('Normalize Task Payload').first().json;\nconst primaryOut = $input.first().json;\nconst usedFallback = false;\nconst modelUsed = base.primary_model;\nconst assistantText = primaryOut?.choices?.[0]?.message?.content ?? JSON.stringify(primaryOut);\n\nconst handoffMarkdown = [\n  `# Handoff: ${base.project_dir}`,\n  `Timestamp: ${new Date().toISOString()}`,\n  '',\n  '## Objective',\n  `- [${base.task_id}] (${base.role}) ${base.task}`,\n  '',\n  '## Completed So Far',\n  `- Executed step via ${modelUsed} (fallback=${usedFallback}). Output length: ${String(assistantText).length} chars.`,\n  '',\n  '## Reason for Switch',\n  '- Primary model succeeded without error.',\n  '',\n  '## Next Step',\n  '- Apply diff / run pytest -q and update memory/STATE.md if task status changed.',\n  ''\n].join('\\n');\n\nconst stateSyncNote = `[${new Date().toISOString().slice(0, 16)}] ${base.task_id} (${base.role}): step completed via ${modelUsed}.`;\n\nreturn [{\n  json: {\n    ...base,\n    used_fallback: usedFallback,\n    model_used: modelUsed,\n    response_text: assistantText,\n    handoff_markdown: handoffMarkdown,\n    state_sync_note: stateSyncNote\n  }\n}];"
+      },
+      "id": "format-primary-result",
+      "name": "Build Memory Sync (Primary)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [940, 160]
+    },
+    {
+      "parameters": {
+        "jsCode": "const base = $('Normalize Task Payload').first().json;\nconst errInfo = $('Primary Model (LiteLLM)').first().json ?? {};\nconst fallbackOut = $input.first().json ?? {};\nconst fallbackFailed = Boolean(fallbackOut.error);\nconst assistantText = fallbackFailed\n  ? `FALLBACK_FAILED: ${fallbackOut.error?.message || JSON.stringify(fallbackOut)}`\n  : (fallbackOut?.choices?.[0]?.message?.content ?? JSON.stringify(fallbackOut));\n\nconst handoffMarkdown = [\n  `# Handoff: ${base.project_dir}`,\n  `Timestamp: ${new Date().toISOString()}`,\n  '',\n  '## Objective',\n  `- [${base.task_id}] (${base.role}) ${base.task}`,\n  '',\n  '## Completed So Far',\n  fallbackFailed\n    ? `- Primary (${base.primary_model}) and fallback (${base.fallback_model}) both failed.`\n    : `- Primary (${base.primary_model}) failed; completed step via fallback ${base.fallback_model}.`,\n  '',\n  '## Reason for Switch',\n  `- Primary error: ${errInfo.error?.message || 'HTTP/Network error on primary model'} -> switched to ${base.fallback_model}.`,\n  '',\n  '## Next Step',\n  fallbackFailed\n    ? '- Check LiteLLM / Ollama / LM Studio availability and retry task.'\n    : '- Verify fallback output, run tests, and update memory/STATE.md.',\n  ''\n].join('\\n');\n\nconst stateSyncNote = `[${new Date().toISOString().slice(0, 16)}] ${base.task_id} (${base.role}): fallback ${base.fallback_model} (failed=${fallbackFailed}).`;\n\nreturn [{\n  json: {\n    ...base,\n    used_fallback: true,\n    fallback_failed: fallbackFailed,\n    model_used: base.fallback_model,\n    response_text: assistantText,\n    handoff_markdown: handoffMarkdown,\n    state_sync_note: stateSyncNote\n  }\n}];"
+      },
+      "id": "format-fallback-result",
+      "name": "Build Memory Sync (Fallback)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1160, 420]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all();"
+      },
+      "id": "merge-results",
+      "name": "Merge Step Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1400, 280]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "={{ $json.project_dir.replace(/\\\\/g, '/') + '/memory/HANDOFF.md' }}",
+        "dataPropertyName": "handoff_markdown",
+        "options": {}
+      },
+      "id": "write-handoff",
+      "name": "Write memory/HANDOFF.md",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [1640, 280]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: 'ok', task_id: $('Merge Step Output').first().json.task_id, role: $('Merge Step Output').first().json.role, model_used: $('Merge Step Output').first().json.model_used, used_fallback: $('Merge Step Output').first().json.used_fallback, handoff_written: true, state_sync_note: $('Merge Step Output').first().json.state_sync_note, response_text: $('Merge Step Output').first().json.response_text }) }}"
+      },
+      "id": "respond-webhook",
+      "name": "Respond to Caller",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1880, 280]
+    }
+  ],
+  "connections": {
+    "Webhook: Task Step": {
+      "main": [
+        [
+          {
+            "node": "Normalize Task Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Task Payload": {
+      "main": [
+        [
+          {
+            "node": "Primary Model (LiteLLM)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Primary Model (LiteLLM)": {
+      "main": [
+        [
+          {
+            "node": "Build Memory Sync (Primary)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fallback Model (On Error)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fallback Model (On Error)": {
+      "main": [
+        [
+          {
+            "node": "Build Memory Sync (Fallback)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Memory Sync (Fallback)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Memory Sync (Primary)": {
+      "main": [
+        [
+          {
+            "node": "Merge Step Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Memory Sync (Fallback)": {
+      "main": [
+        [
+          {
+            "node": "Merge Step Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Step Output": {
+      "main": [
+        [
+          {
+            "node": "Write memory/HANDOFF.md",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write memory/HANDOFF.md": {
+      "main": [
+        [
+          {
+            "node": "Respond to Caller",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,32 @@
+﻿# RelayForge: история работ
+Обновлено: 2026-12-10
+Расположение на диске: C:\Projects\RelayForge\docs\HISTORY.md
+
+## 2026-12-07 — Базовый каркас
+- Создана структура C:\Projects\RelayForge (core/, shared/, infra/, projects/), схема SQLite WAL + FTS5, шаблоны, 	ask_loop.py, 
+unner.py, memory_guard.py, 	elemetry_report.py, mcp_workspace_server.py.
+- Проведены первые прогоны цикла и проверок MCP на projects/demo-app.
+
+## 2026-12-08 — Расширение ядра и проекты
+- Добавлены ttach_repo.py, 
+outer_adapter.py, session_exit.py, расширен dashboard.py.
+- Разобраны расхождения маршрутизации, фолбэки при HTTP 429 и ограничение циклов BLOCKED_MAX_CYCLES; созданы projects/demo-app-exp и projects/news-agent.
+
+## 2026-12-09 — Устойчивость цикла и маршрутизация
+- В core/dashboard.py добавлены UTF-8 для подпроцессов, безопасный выбор проекта с уведомлением и обновление 
+outing.mode.
+- В core/model_router.py добавлены allback_models / allbacks и понижение маршрутов с исчерпанным RPD.
+- В core/init_project.py добавлены --source-repo и --routing-mode.
+- В core/runner.py и core/task_loop.py добавлены фиксация [patch-error] и FTS5-синхронизация при любом завершении шага; проведена проверка py_compile.
+- Актуализированы файлы памяти в projects/news-agent/memory/.
+
+## 2026-12-10 — Единые правила и документация в docs/
+- Сформирован единый корневой AGENTS.md и приведены в соответствие документы в docs/ (STATE.md, PASSPORT.md, ORCHESTRATOR_PLAN.md, HISTORY.md), синхронизированные с блокнотом project-RelayForge.
+## 2026-12-09 23:56 UTC
+- Проверен единый контракт маршрутизации/ключей и запуск Architect -> Coder.
+- Проверены откат к чекпоинту при BLOCKED_MAX_CYCLES и лимиты памяти (memory_guard.py).
+- Пройдена компиляция модулей контекста, патчей и dashboard.py (без коммита).
+## 2026-12-09 23:57 UTC
+- Проверен единый контракт маршрутизации/ключей и запуск Architect -> Coder.
+- Проверены откат к чекпоинту при BLOCKED_MAX_CYCLES и лимиты памяти (memory_guard.py).
+- Пройдена компиляция модулей контекста, патчей и dashboard.py (без коммита).

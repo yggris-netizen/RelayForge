@@ -1,0 +1,77 @@
+model_list:
+  # --- Tier 0: Local engines (Ollama & LM Studio) ---
+  - model_name: tier0-coder
+    litellm_params:
+      model: ollama/qwen2.5-coder:7b
+      api_base: http://localhost:11434
+      timeout: 120
+      max_tokens: 1800
+
+  - model_name: tier0-local-14b
+    litellm_params:
+      model: openai/qwen2.5-coder-14b-instruct
+      api_base: http://localhost:1234/v1
+      api_key: lm-studio
+      timeout: 180
+      max_tokens: 1800
+
+  - model_name: tier0-fast
+    litellm_params:
+      model: ollama/qwen2.5-coder:7b
+      api_base: http://localhost:11434
+      timeout: 60
+      max_tokens: 900
+
+  # --- Tier 1: Free cloud tier (OpenRouter :free) ---
+  - model_name: tier1-architect
+    litellm_params:
+      model: openrouter/free
+      api_key: os.environ/OPENROUTER_API_KEY
+      timeout: 45
+      max_tokens: 1200
+
+  - model_name: tier1-reviewer
+    litellm_params:
+      model: openrouter/free
+      api_key: os.environ/OPENROUTER_API_KEY
+      timeout: 45
+      max_tokens: 900
+
+  # --- Tier 2: Explicit local fallback aliases ---
+  - model_name: tier2-fallback
+    litellm_params:
+      model: ollama/qwen2.5-coder:7b
+      api_base: http://localhost:11434
+      timeout: 120
+      max_tokens: 1500
+
+router_settings:
+  routing_strategy: simple-shuffle
+  num_retries: 1
+  retry_after: 2
+  timeout: 60
+  allowed_fails: 2
+  cooldown_time: 60
+  fallbacks:
+    - tier1-architect:
+        - tier0-local-14b
+        - tier0-coder
+        - tier2-fallback
+    - tier1-reviewer:
+        - tier0-local-14b
+        - tier0-coder
+        - tier2-fallback
+    - tier0-coder:
+        - tier0-local-14b
+        - tier2-fallback
+    - tier0-local-14b:
+        - tier0-coder
+        - tier2-fallback
+    - tier0-fast:
+        - tier0-coder
+        - tier2-fallback
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  drop_params: true
+  set_verbose: false

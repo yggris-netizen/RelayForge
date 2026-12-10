@@ -1,0 +1,110 @@
+project:
+  name: "{{PROJECT_NAME}}"
+  stack: "{{STACK}}"
+  source_repo: "{{SOURCE_REPO}}"
+  version: "0.1.0"
+  context_profile_default: "compact"   # "compact" (local 7B-14B) | "full" (large/cloud)
+
+memory:
+  state_max_lines: 50
+  agents_max_lines: 100
+  db_path: "memory/workspace.db"
+  fts_table: "memory_fts"
+
+shared_allowlist:
+  skills:
+    - "diff-only-edit"
+  prompts: []
+
+routing:
+  mode: "{{ROUTING_MODE}}"              # "hybrid" | "local-first" | "cloud-first"
+  providers:
+    ollama:
+      base_url: "http://localhost:11434/v1"
+      api_key_env: ""
+      web_search: false
+      daily_free_limit_rpd: 0
+    lmstudio:
+      base_url: "http://localhost:1234/v1"
+      api_key_env: ""
+      web_search: false
+      daily_free_limit_rpd: 0
+    openrouter:
+      base_url: "https://openrouter.ai/api/v1"
+      api_key_env: "OPENROUTER_API_KEY"
+      web_search: true
+      daily_free_limit_rpd: 50
+    deepseek:
+      base_url: "https://api.deepseek.com/v1"
+      api_key_env: "DEEPSEEK_API_KEY"
+      web_search: true
+      daily_free_limit_rpd: 200
+    qwen:
+      base_url: "https://dashscope-intl.aliyuncs.com/compatible-mode/v1"
+      api_key_env: "DASHSCOPE_API_KEY"
+      web_search: true
+      daily_free_limit_rpd: 500
+    gemini:
+      base_url: "https://generativelanguage.googleapis.com/v1beta/openai"
+      api_key_env: "GEMINI_API_KEY"
+      web_search: true
+      daily_free_limit_rpd: 250
+    groq:
+      base_url: "https://api.groq.com/openai/v1"
+      api_key_env: "GROQ_API_KEY"
+      web_search: false
+      daily_free_limit_rpd: 1000
+    mistral:
+      base_url: "https://api.mistral.ai/v1"
+      api_key_env: "MISTRAL_API_KEY"
+      web_search: false
+      daily_free_limit_rpd: 500
+    litellm:
+      base_url: "http://localhost:4000/v1"
+      api_key_env: "LITELLM_MASTER_KEY"
+      web_search: false
+      daily_free_limit_rpd: 0
+    nvidia:
+      base_url: "https://integrate.api.nvidia.com/v1"
+      api_key_env: "NVIDIA_API_KEY"
+      web_search: false
+      daily_free_limit_rpd: 1000
+
+  roles:
+    Architect:
+      provider: "qwen"
+      model: "qwen-coder-plus"
+      fallback_provider: "openrouter"
+      fallback_model: "openrouter/free"
+      fallback_models: []
+      max_output_tokens: 1400
+      profile: "full"
+      web_search: true
+    Prompt-Engineer:
+      provider: "qwen"
+      model: "qwen-plus"
+      fallback_provider: "ollama"
+      fallback_model: "akdengi/saiga-llama3-8b:latest"
+      max_output_tokens: 1000
+      profile: "compact"
+      web_search: true
+    Coder:
+      provider: "deepseek"
+      model: "deepseek-chat"
+      fallback_provider: "qwen"
+      fallback_model: "qwen-coder-plus"
+      max_output_tokens: 1800
+      profile: "compact"
+      web_search: true
+    Reviewer:
+      provider: "deepseek"
+      model: "deepseek-reasoner"
+      fallback_provider: "ollama"
+      fallback_model: "akdengi/saiga-llama3-8b:latest"
+      max_output_tokens: 1200
+      profile: "full"
+      web_search: true
+
+review_loop:
+  require_tests_before_review: true
+  max_fix_cycles: 2
